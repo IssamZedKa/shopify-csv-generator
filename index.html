@@ -1,0 +1,35 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Shopify CSV Bulk Listings Generator — Issam</title><meta name="description" content="Generate Shopify product CSV files in bulk with SEO titles, Arabic descriptions, tags and prices.">
+<style>body{margin:0;font-family:system-ui;background:#07120d;color:#fff}.wrap{max-width:760px;margin:auto;padding:28px 18px}h1{font-size:2rem}span{color:#95bf47}label{display:block;margin:14px 0 6px;color:#cfe}textarea,input{width:100%;box-sizing:border-box;padding:14px;border-radius:14px;border:1px solid #2a4;background:#0e1a13;color:#fff}button{background:#95bf47;color:#07120d;border:0;padding:16px 26px;border-radius:999px;font-weight:900;cursor:pointer;margin:14px 8px 0 0}pre{white-space:pre-wrap;background:#0e1a13;padding:16px;border-radius:14px;color:#dfe}</style></head>
+<body><div class="wrap"><p style="color:#95bf47"><b>ISSAM · SHOPIFY & E-COMMERCE</b></p>
+<h1>Shopify <span>CSV Bulk Listings</span> Generator</h1>
+<p style="color:#bcd">Paste products, one per line: <b>Name, Price, Karat, Category</b>. Get a ready Shopify import CSV with SEO titles, descriptions, tags and handles.</p>
+<label>Vendor / Store name</label><input id="vendor" value="Lumière Jewellery">
+<label>Products</label><textarea id="rows" rows="7">Aurora Gold Ring, 499, 18K, Rings
+Luna Gold Necklace, 899, 21K, Necklaces
+Sahara Gold Bangle, 1299, 22K, Bangles</textarea>
+<button onclick="gen()">Generate CSV</button><button onclick="dl()">Download CSV ⬇</button>
+<pre id="out">Your CSV preview will appear here…</pre>
+<p><a style="color:#95bf47" href="https://issamzedka.github.io/issam-services/">← Issam portfolio</a> · <a style="color:#95bf47" href="https://www.fiverr.com/issam_zedka">Work with me on Fiverr</a></p></div>
+<script>
+let CSV='';
+const esc=v=>'"'+String(v).replace(/"/g,'""')+'"';
+function gen(){
+ const vendor=document.getElementById('vendor').value.trim()||'Store';
+ const lines=document.getElementById('rows').value.trim().split('\n').filter(Boolean);
+ const head=['Handle','Title','Body (HTML)','Vendor','Product Category','Type','Tags','Published','Option1 Name','Option1 Value','Variant SKU','Variant Price','Variant Compare At Price','SEO Title','SEO Description','Status'];
+ const out=[head.join(',')];
+ lines.forEach((l,i)=>{
+  const [name,price,karat,cat]=l.split(',').map(x=>(x||'').trim());
+  const handle=name.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+  const seo=`${name} ${karat} in Dubai | Buy Online`;
+  const desc=`<p>Buy ${name} ${karat} online in Dubai, UAE. Certified hallmarked gold, fast insured delivery, zero making charge offers and Arabic & English support.</p>`;
+  out.push([handle,`${name} ${karat}`,desc,vendor,cat,cat,`${karat}, gold, dubai, ${cat.toLowerCase()}`, 'TRUE','Title','Default Title','SKU-'+(1000+i),price,Math.round(price*1.2),seo,`Buy ${name} ${karat} online in Dubai. Certified gold, best price, fast delivery.`,'active'].map(esc).join(','));
+ });
+ CSV=out.join('\n');
+ document.getElementById('out').textContent=CSV;
+ if(navigator.vibrate)navigator.vibrate(35);
+}
+function dl(){if(!CSV)gen();const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([CSV],{type:'text/csv'}));a.download='shopify-products.csv';a.click()}
+gen();
+</script></body></html>
