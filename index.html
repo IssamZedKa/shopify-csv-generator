@@ -1,7 +1,21 @@
 <!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Shopify CSV Bulk Listings Generator — Issam</title><meta property="og:type" content="website"><meta property="og:title" content="Shopify CSV Bulk Listings Generator — Issam"><meta property="og:description" content="Generate Shopify product CSV files in bulk with SEO titles, Arabic descriptions, tags and prices."><meta property="og:image" content="https://issamzedka.github.io/shopify-csv-generator/cover.jpg"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://issamzedka.github.io/shopify-csv-generator/cover.jpg"><meta name="description" content="Generate Shopify product CSV files in bulk with SEO titles, Arabic descriptions, tags and prices.">
-<style>body{margin:0;font-family:system-ui;background:#07120d;color:#fff}.wrap{max-width:760px;margin:auto;padding:28px 18px}h1{font-size:2rem}span{color:#95bf47}label{display:block;margin:14px 0 6px;color:#cfe}textarea,input{width:100%;box-sizing:border-box;padding:14px;border-radius:14px;border:1px solid #2a4;background:#0e1a13;color:#fff}button{background:#95bf47;color:#07120d;border:0;padding:16px 26px;border-radius:999px;font-weight:900;cursor:pointer;margin:14px 8px 0 0}pre{white-space:pre-wrap;background:#0e1a13;padding:16px;border-radius:14px;color:#dfe}</style></head>
-<body><div class="wrap"><p style="color:#95bf47"><b>ISSAM · SHOPIFY & E-COMMERCE</b></p>
+<title>Shopify CSV Bulk Listings Generator — Issam</title><meta name="description" content="Generate Shopify product CSV files in bulk with SEO titles, Arabic descriptions, tags and prices.">
+<style>body{margin:0;font-family:system-ui;background:#07120d;color:#fff}.wrap{max-width:760px;margin:auto;padding:28px 18px}h1{font-size:2rem}span{color:#95bf47}label{display:block;margin:14px 0 6px;color:#cfe}textarea,input{width:100%;box-sizing:border-box;padding:14px;border-radius:14px;border:1px solid #2a4;background:#0e1a13;color:#fff}button{background:#95bf47;color:#07120d;border:0;padding:16px 26px;border-radius:999px;font-weight:900;cursor:pointer;margin:14px 8px 0 0}pre{white-space:pre-wrap;background:#0e1a13;padding:16px;border-radius:14px;color:#dfe}*{box-sizing:border-box}html,body{overflow-x:hidden}input,select,textarea{max-width:100%;width:100%}
+/* i18n */
+.langbar{display:flex;justify-content:flex-end;flex-wrap:wrap;max-width:100%;margin-bottom:10px}
+.lang{display:inline-flex;flex-wrap:wrap;justify-content:center;max-width:100%;gap:2px;border:1px solid #2a4;border-radius:999px;padding:3px;background:rgba(10,18,15,.92)}
+.lang button{appearance:none;border:0;background:transparent;color:#cfe;font:inherit;font-weight:800;font-size:.9rem;padding:7px 12px;margin:0;white-space:nowrap;border-radius:999px;cursor:pointer;line-height:1.2}
+.lang button:hover{color:#95bf47}
+.lang button[aria-pressed="true"]{background:#95bf47;color:#04150c}
+.lang button:focus-visible{outline:2px solid #f4c95d;outline-offset:2px}
+pre{unicode-bidi:plaintext}
+[dir="rtl"] body{font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif}
+[dir="rtl"] label,[dir="rtl"] input,[dir="rtl"] select,[dir="rtl"] textarea,[dir="rtl"] pre{text-align:start}
+[dir="rtl"] input[type="number"],[dir="rtl"] #wa{direction:ltr;text-align:left}
+[dir="rtl"] #out{direction:ltr;text-align:left}
+@media(max-width:540px){.langbar{justify-content:center}.lang button{padding:6px 8px;font-size:.85rem}}
+</style></head>
+<body><div class="wrap"><div class="langbar"><div class="lang" role="group" aria-label="Language"><button type="button" data-lang="en" aria-pressed="true" aria-label="English" title="English"><span aria-hidden="true">🇬🇧</span> English</button><button type="button" data-lang="fr" aria-pressed="false" aria-label="Français" title="Français"><span aria-hidden="true">🇫🇷</span> Français</button><button type="button" data-lang="ar" aria-pressed="false" aria-label="العربية" title="العربية"><span aria-hidden="true">🇸🇦</span> العربية</button></div></div><p style="color:#95bf47"><b>ISSAM · SHOPIFY & E-COMMERCE</b></p>
 <h1>Shopify <span>CSV Bulk Listings</span> Generator</h1>
 <p style="color:#bcd">Paste products, one per line: <b>Name, Price, Karat, Category</b>. Get a ready Shopify import CSV with SEO titles, descriptions, tags and handles.</p>
 <label>Vendor / Store name</label><input id="vendor" value="Lumière Jewellery">
@@ -22,9 +36,21 @@ function gen(){
  lines.forEach((l,i)=>{
   const [name,price,karat,cat]=l.split(',').map(x=>(x||'').trim());
   const handle=name.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
-  const seo=`${name} ${karat} in Dubai | Buy Online`;
-  const desc=`<p>Buy ${name} ${karat} online in Dubai, UAE. Certified hallmarked gold, fast insured delivery, zero making charge offers and Arabic & English support.</p>`;
-  out.push([handle,`${name} ${karat}`,desc,vendor,cat,cat,`${karat}, gold, dubai, ${cat.toLowerCase()}`, 'TRUE','Title','Default Title','SKU-'+(1000+i),price,Math.round(price*1.2),seo,`Buy ${name} ${karat} online in Dubai. Certified gold, best price, fast delivery.`,'active'].map(esc).join(','));
+  const lang=window.__zedkaLang||'en';
+  let seo,desc,tags,seoDesc;
+  if(lang==='fr'){seo=`${name} ${karat} à Dubaï | Acheter en ligne`;
+   desc=`<p>Achetez ${name} ${karat} en ligne à Dubaï, Émirats arabes unis. Or certifié et poinçonné, livraison rapide et assurée, offres sans frais de fabrication et accompagnement en arabe et en anglais.</p>`;
+   tags=`${karat}, or, dubaï, ${cat.toLowerCase()}`;
+   seoDesc=`Achetez ${name} ${karat} en ligne à Dubaï. Or certifié, meilleur prix, livraison rapide.`;}
+  else if(lang==='ar'){seo=`${name} ${karat} في دبي | اشترِ أونلاين`;
+   desc=`<p>اشترِ ${name} ${karat} أونلاين في دبي، الإمارات. ذهب معتمد ومختوم، توصيل سريع ومؤمّن، عروض بدون مصنعية ودعم بالعربية والإنجليزية.</p>`;
+   tags=`${karat}, ذهب, دبي, ${cat.toLowerCase()}`;
+   seoDesc=`اشترِ ${name} ${karat} أونلاين في دبي. ذهب معتمد، أفضل سعر، توصيل سريع.`;}
+  else{seo=`${name} ${karat} in Dubai | Buy Online`;
+   desc=`<p>Buy ${name} ${karat} online in Dubai, UAE. Certified hallmarked gold, fast insured delivery, zero making charge offers and Arabic & English support.</p>`;
+   tags=`${karat}, gold, dubai, ${cat.toLowerCase()}`;
+   seoDesc=`Buy ${name} ${karat} online in Dubai. Certified gold, best price, fast delivery.`;}
+  out.push([handle,`${name} ${karat}`,desc,vendor,cat,cat,tags, 'TRUE','Title','Default Title','SKU-'+(1000+i),price,Math.round(price*1.2),seo,seoDesc,'active'].map(esc).join(','));
  });
  CSV=out.join('\n');
  document.getElementById('out').textContent=CSV;
@@ -32,4 +58,63 @@ function gen(){
 }
 function dl(){if(!CSV)gen();const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([CSV],{type:'text/csv'}));a.download='shopify-products.csv';a.click()}
 gen();
-</script></body></html>
+</script>
+<script>
+(function(){
+var I18N={"fr": {"← Issam portfolio": "← Portfolio d'Issam", "Work with me on Fiverr": "Travailler avec moi sur Fiverr", "ISSAM · SHOPIFY & E-COMMERCE": "ISSAM · SHOPIFY ET E-COMMERCE", "Shopify": "Générateur de fiches", "CSV Bulk Listings": "Shopify en CSV", "Generator": "", "Paste products, one per line:": "Collez vos produits, un par ligne :", "Name, Price, Karat, Category": "Nom, Prix, Carat, Catégorie", ". Get a ready Shopify import CSV with SEO titles, descriptions, tags and handles.": ". Vous obtenez un fichier CSV prêt à importer dans Shopify, avec titres SEO, descriptions, étiquettes et identifiants d'URL.", "Vendor / Store name": "Fournisseur / Nom de la boutique", "Products": "Produits", "Generate CSV": "Générer le CSV", "Download CSV ⬇": "Télécharger le CSV ⬇"}, "ar": {"← Issam portfolio": "→ محفظة أعمال Issam", "Work with me on Fiverr": "العمل معي على Fiverr", "ISSAM · SHOPIFY & E-COMMERCE": "ISSAM · SHOPIFY والتجارة الإلكترونية", "Shopify": "مولّد قوائم", "CSV Bulk Listings": "Shopify بصيغة CSV", "Generator": "", "Paste products, one per line:": "الصق منتجاتك، منتجًا في كل سطر:", "Name, Price, Karat, Category": "الاسم، السعر، العيار، الفئة", ". Get a ready Shopify import CSV with SEO titles, descriptions, tags and handles.": ". وستحصل على ملف CSV جاهز للاستيراد إلى Shopify، مع عناوين SEO وأوصاف ووسوم ومعرّفات روابط.", "Vendor / Store name": "المورّد / اسم المتجر", "Products": "المنتجات", "Generate CSV": "إنشاء ملف CSV", "Download CSV ⬇": "تنزيل ملف CSV ⬇"}};
+var META={"en": {"title": "Shopify CSV Bulk Listings Generator — Issam", "desc": "Generate Shopify product CSV files in bulk with SEO titles, Arabic descriptions, tags and prices.", "langLabel": "Language", "copied": "Copied ✓"}, "fr": {"title": "Générateur de fiches Shopify en CSV — Issam", "desc": "Générez en masse des fichiers CSV de produits Shopify avec titres SEO, descriptions, étiquettes et prix.", "langLabel": "Langue", "copied": "Copié ✓"}, "ar": {"title": "مولّد قوائم Shopify بصيغة CSV — Issam", "desc": "أنشئ ملفات CSV لمنتجات Shopify بالجملة مع عناوين SEO وأوصاف ووسوم وأسعار.", "langLabel": "اللغة", "copied": "تم النسخ ✓"}};
+var nodes=[];
+var walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT,{acceptNode:function(n){
+  if(!n.nodeValue.trim())return NodeFilter.FILTER_REJECT;
+  var p=n.parentElement;
+  if(!p||p.closest('script,style,.lang,#out,textarea'))return NodeFilter.FILTER_REJECT;
+  return NodeFilter.FILTER_ACCEPT;}});
+while(walker.nextNode()){var n=walker.currentNode;nodes.push({n:n,orig:n.nodeValue,key:n.nodeValue.trim().replace(/\s+/g,' ')});}
+var attrs=[];
+[].slice.call(document.querySelectorAll('[placeholder],[aria-label],[title]')).forEach(function(el){
+  if(el.closest('.lang'))return;
+  ['placeholder','aria-label','title'].forEach(function(a){
+    if(el.hasAttribute(a))attrs.push({el:el,a:a,orig:el.getAttribute(a),key:el.getAttribute(a).trim().replace(/\s+/g,' ')});
+  });
+});
+var copyBtns=[].slice.call(document.querySelectorAll('button')).filter(function(b){
+  return (b.getAttribute('onclick')||'').indexOf('clipboard')>=0;});
+copyBtns.forEach(function(b){b.dataset.copyLabel=b.textContent.trim();});
+var btns=[].slice.call(document.querySelectorAll('.lang button[data-lang]'));
+function setLang(l){
+  if(['en','fr','ar'].indexOf(l)<0)l='en';
+  window.__zedkaLang=l;
+  document.documentElement.lang=l;
+  document.documentElement.dir=(l==='ar')?'rtl':'ltr';
+  var dict=I18N[l]||{};
+  nodes.forEach(function(it){
+    if(l==='en'||!Object.prototype.hasOwnProperty.call(dict,it.key)){it.n.nodeValue=it.orig;}
+    else{var lead=it.orig.match(/^\s*/)[0],tail=it.orig.match(/\s*$/)[0];it.n.nodeValue=lead+dict[it.key]+tail;}
+  });
+  attrs.forEach(function(it){
+    if(l==='en'||!Object.prototype.hasOwnProperty.call(dict,it.key)){it.el.setAttribute(it.a,it.orig);}
+    else{it.el.setAttribute(it.a,dict[it.key]);}
+  });
+  var m=META[l];
+  document.title=m.title;
+  var md=document.querySelector('meta[name="description"]');if(md)md.setAttribute('content',m.desc);
+  var sw=document.querySelector('.lang');if(sw)sw.setAttribute('aria-label',m.langLabel);
+  window.__zedkaCopied=m.copied;
+  var copiedSet=Object.keys(META).map(function(k){return META[k].copied;});
+  copyBtns.forEach(function(b){
+    if(copiedSet.indexOf(b.textContent.trim())>=0){
+      var lbl=b.dataset.copyLabel;
+      b.textContent=(l!=='en'&&Object.prototype.hasOwnProperty.call(dict,lbl))?dict[lbl]:lbl;
+    }
+  });
+  btns.forEach(function(b){b.setAttribute('aria-pressed',b.dataset.lang===l?'true':'false');});
+  try{localStorage.setItem('zedkaLang',l);}catch(e){}
+  if(typeof gen==='function'){try{gen();}catch(e){}}
+}
+btns.forEach(function(b){b.addEventListener('click',function(){setLang(b.dataset.lang);});});
+var start='en';
+try{var q=new URLSearchParams(location.search).get('lang');start=q||localStorage.getItem('zedkaLang')||'en';}catch(e){}
+setLang(start);
+})();
+</script>
+</body></html>
